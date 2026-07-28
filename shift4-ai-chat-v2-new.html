@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Status - SHIFT4 AI Chat</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+    <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #fafafa;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .logo {
+            padding: 0 20px 24px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 24px;
+            width: auto;
+        }
+
+        .sidebar-actions {
+            padding: 0 12px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a1a1a;
+            transition: background 0.15s ease;
+            text-align: left;
+        }
+
+        .sidebar-button:hover {
+            background: #f5f5f5;
+        }
+
+        .sidebar-button .material-icons,
+        .sidebar-button img {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #1a1a1a;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+
+        .chat-history-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #737373;
+            padding: 8px 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-item {
+            position: relative;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #525252;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.15s ease;
+        }
+
+        .chat-item:hover {
+            background: #f5f5f5;
+        }
+
+        .chat-item.active {
+            background: #e0e7ff;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px 60px 24px;
+            background: linear-gradient(to top, rgba(245, 245, 245, 0) 0%, rgba(245, 245, 245, 0.95) 40%, rgba(245, 245, 245, 1) 70%);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .header > * {
+            pointer-events: auto;
+        }
+
+        .restaurant-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #fafafa;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1a1a1a;
+        }
+
+        .restaurant-selector .material-icons {
+            font-size: 18px;
+            color: #737373;
+        }
+
+        .restaurant-name {
+            font-weight: 500;
+        }
+
+        .restaurant-id {
+            color: #737373;
+            margin-left: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .icon-button:hover {
+            background: #f5f5f5;
+        }
+
+        .icon-button .material-icons {
+            font-size: 22px;
+            color: #525252;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            padding-top: 120px;
+            padding-bottom: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: transparent;
+        }
+
+        .message {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .message-content {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            line-height: 1.6;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .message-content p {
+            margin-bottom: 16px;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-content strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .message-content ul {
+            margin: 16px 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .message-content ul li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .message-content ul li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #1a1a1a;
+            font-weight: bold;
+        }
+
+        .message-content .artifact-link {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .message-content .artifact-link:hover {
+            color: #1d4ed8;
+        }
+
+        .message-content ol {
+            margin: 16px 0;
+            padding-left: 20px;
+            list-style-position: outside;
+        }
+
+        .message-content ol li {
+            margin-bottom: 8px;
+            padding-left: 8px;
+        }
+
+        .artifacts-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: #f0f4ff;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .artifacts-section:hover {
+            background: #e5edff;
+        }
+
+        .artifacts-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .artifacts-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .artifacts-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 8px;
+            background: #2563eb;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .artifacts-section .material-icons {
+            font-size: 20px;
+            color: #525252;
+        }
+
+        /* Message Feedback */
+        .message-feedback {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f5f5f5;
+        }
+
+        .feedback-text {
+            font-size: 14px;
+            color: #737373;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .feedback-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .feedback-btn .feedback-icon {
+            width: 20px;
+            height: 20px;
+            color: #737373;
+            flex-shrink: 0;
+        }
+
+        .feedback-btn .feedback-icon-outlined {
+            display: block;
+        }
+
+        .feedback-btn .feedback-icon-filled {
+            display: none;
+        }
+
+        .feedback-btn.active .feedback-icon-outlined {
+            display: none;
+        }
+
+        .feedback-btn.active .feedback-icon-filled {
+            display: block;
+            color: #2563eb;
+        }
+
+        /* Artifacts Button (inline with chips) */
+        .artifacts-button-container {
+            flex-shrink: 0;
+        }
+
+        .artifacts-main-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .artifacts-main-button:hover {
+            background: #1d4ed8;
+        }
+
+        .artifacts-main-button .artifacts-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .artifacts-main-button.hidden {
+            display: none;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 60px 24px 24px;
+            background: linear-gradient(to bottom, rgba(245, 245, 245, 0) 0%, rgba(245, 245, 245, 0.95) 40%, rgba(245, 245, 245, 1) 70%);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+        }
+
+        .input-area > * {
+            pointer-events: auto;
+        }
+
+        .input-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 30px;
+            transition: all 0.15s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .add-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .add-button .material-icons {
+            font-size: 24px;
+            color: #737373;
+            transform: rotate(45deg);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #1a1a1a;
+            outline: none;
+            resize: none;
+            max-height: 120px;
+            line-height: 1.5;
+            padding: 2px 0;
+        }
+
+        .chat-input::placeholder {
+            color: #a3a3a3;
+        }
+
+        .send-button {
+            background: #737373;
+            border: none;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s ease;
+        }
+
+        .send-button:hover {
+            background: #525252;
+        }
+
+        .send-button .material-icons {
+            font-size: 20px;
+            color: white;
+        }
+
+        /* Artifacts Panel - Same as v2 */
+        .artifacts-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 700px;
+            height: 100vh;
+            background: #f5f5f5;
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .artifacts-panel.open {
+            transform: translateX(0);
+        }
+
+        .artifacts-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            background: #f5f5f5;
+        }
+
+        .artifacts-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .artifacts-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .nav-toggle-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .nav-toggle-button:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-toggle-button .material-icons {
+            font-size: 22px;
+            color: #525252;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .close-button:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .close-button .material-icons {
+            font-size: 24px;
+            color: #525252;
+        }
+
+        .artifacts-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Search Bar */
+        .artifact-search-container {
+            padding: 20px 24px 16px;
+        }
+
+        .artifact-search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .artifact-search-input {
+            width: 100%;
+            padding: 10px 40px 10px 40px;
+            border: none;
+            border-radius: 24px;
+            font-size: 14px;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #1a1a1a;
+            outline: none;
+            transition: all 0.15s ease;
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .artifact-search-input:focus {
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .artifact-search-input::placeholder {
+            color: #a3a3a3;
+        }
+
+        .artifact-search-icon {
+            position: absolute;
+            left: 12px;
+            color: #737373;
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        .artifact-search-clear {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .artifact-search-clear:hover {
+            background: #f5f5f5;
+        }
+
+        .artifact-search-clear .material-icons {
+            font-size: 18px;
+            color: #737373;
+        }
+
+        .artifact-search-input:not(:placeholder-shown) ~ .artifact-search-clear {
+            display: flex;
+        }
+
+        /* Artifacts List */
+        .artifacts-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 24px 24px;
+        }
+
+        .artifact-card {
+            background: #ffffff;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            border: 1px solid #e5e5e5;
+            overflow: hidden;
+        }
+
+        .artifact-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .artifact-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .artifact-card-header:hover {
+            background: #fafafa;
+        }
+
+        .artifact-card.expanded .artifact-card-header {
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .artifact-card-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: #e0e7ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .artifact-card-icon .material-icons {
+            font-size: 20px;
+            color: #2563eb;
+        }
+
+        .artifact-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .artifact-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 2px;
+        }
+
+        .artifact-card-type {
+            font-size: 12px;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .artifact-card-toggle {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #737373;
+            transition: transform 0.2s ease;
+        }
+
+        .artifact-card.expanded .artifact-card-toggle {
+            transform: rotate(180deg);
+        }
+
+        .artifact-card-toggle .material-icons {
+            font-size: 20px;
+        }
+
+        .artifact-card-content {
+            display: none;
+        }
+
+        .artifact-card.expanded .artifact-card-content {
+            display: block;
+        }
+
+        .artifact-card-body {
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .artifact-section {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .artifact-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .artifact-section:first-child {
+            margin-top: 0;
+        }
+
+        .artifact-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .artifact-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .artifact-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .artifact-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .artifact-data-container {
+            margin-top: 12px;
+        }
+
+        .artifact-data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+        }
+
+        .artifact-data-row:first-child {
+            padding-top: 0;
+        }
+
+        .artifact-data-row:last-child {
+            padding-bottom: 0;
+        }
+
+        .artifact-data-label {
+            font-size: 14px;
+            color: #525252;
+        }
+
+        .artifact-data-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .artifact-data-value.negative {
+            color: #dc2626;
+        }
+
+        .artifact-data-value.positive {
+            color: #059669;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 200px;
+            background: #f9fafb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d4;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a3a3a3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Search Modal */
+        .search-modal {
+            display: none;
+            position: fixed;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 100000 !important;
+            pointer-events: none;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .search-modal.open {
+            display: block !important;
+            pointer-events: auto;
+        }
+
+        .search-modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(0, 0, 0, 0.5) !important;
+            pointer-events: auto !important;
+            z-index: 10000 !important;
+        }
+
+        .search-modal-content {
+            position: fixed !important;
+            top: 80px !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: translateX(-50%) !important;
+            width: 90% !important;
+            max-width: 800px !important;
+            max-height: 80vh !important;
+            background: white !important;
+            border-radius: 16px !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            pointer-events: auto !important;
+            z-index: 10001 !important;
+            margin: 0 !important;
+        }
+
+        .search-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px 24px 16px 24px;
+            border-bottom: 1px solid #e5e5e5;
+            pointer-events: auto;
+        }
+
+        .search-modal-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 20px;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #1a1a1a;
+        }
+
+        .search-modal-input::placeholder {
+            color: #a3a3a3;
+        }
+
+        .search-modal-close {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #737373;
+            transition: background 0.15s ease;
+            pointer-events: auto !important;
+            position: relative;
+            z-index: 10002;
+        }
+
+        .search-modal-close:hover {
+            background: #f5f5f5;
+        }
+
+        .search-modal-close .material-icons {
+            font-size: 24px;
+            pointer-events: none;
+        }
+
+        .search-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 24px 24px 24px;
+        }
+
+        .search-chat-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Nunito Sans', sans-serif;
+            font-size: 16px;
+            color: #1a1a1a;
+            transition: background 0.15s ease;
+            margin-bottom: 4px;
+        }
+
+        .search-chat-item:hover {
+            background: #f5f5f5;
+        }
+
+        .search-chat-item .material-icons-outlined {
+            font-size: 24px;
+            color: #737373;
+        }
+
+        .search-chat-item.new-chat-button {
+            background: #f5f5f5;
+            margin-bottom: 16px;
+        }
+
+        .search-chat-item.new-chat-button:hover {
+            background: #e5e5e5;
+        }
+
+        .search-section {
+            margin-bottom: 24px;
+        }
+
+        .search-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            padding: 0 16px;
+        }
+
+        /* Suggested Actions */
+        .suggested-actions {
+            max-width: 800px;
+            margin: 0 auto 16px;
+            display: block;
+        }
+
+        .suggested-questions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .question-chips-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            flex: 1;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        .question-chips-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .question-chip {
+            padding: 8px 16px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #2563eb;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .question-chip:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .suggested-main-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-chip {
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+        }
+
+        .action-chip.primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .action-chip.primary:hover {
+            background: #1d4ed8;
+        }
+
+        .action-chip.secondary {
+            background: #ffffff;
+            color: #525252;
+            border: 1px solid #e5e5e5;
+        }
+
+        .action-chip.secondary:hover {
+            background: #f9fafb;
+            border-color: #d4d4d4;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <img src="Logo.png" alt="SHIFT4">
+            </div>
+
+            <div class="sidebar-actions">
+                <button class="sidebar-button" onclick="startNewChat()">
+                    <img src="Edit-pen.png" alt="New Chat">
+                    <span>New Chat</span>
+                </button>
+                <button class="sidebar-button" onclick="openSearchModal()">
+                    <span class="material-icons">search</span>
+                    <span>Search Chat</span>
+                </button>
+                <button class="sidebar-button" style="justify-content: space-between;">
+                    <span style="display: flex; align-items: center; gap: 12px;">
+                        <span class="material-icons-outlined">location_on</span>
+                        <span>Peter's Grill Brooklyn</span>
+                    </span>
+                    <span class="material-icons" style="color: #737373; font-size: 18px;">expand_more</span>
+                </button>
+                <button class="sidebar-button">
+                    <span class="material-icons">support</span>
+                    <span>Support</span>
+                </button>
+            </div>
+
+            <div class="chat-history" id="chatHistory">
+                <div class="chat-history-title">Chat History</div>
+                <div class="chat-item active">Terminal Status Report</div>
+                <div class="chat-item">Weekend Sales Analysis</div>
+                <div class="chat-item">Revenue Performance vs. Targ...</div>
+                <div class="chat-item">Saturday Revenue Decline Ana...</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div></div>
+                <div class="header-actions">
+                    <button class="icon-button">
+                        <span class="material-icons">notifications</span>
+                    </button>
+                    <img src="Ellipse.png" alt="User" class="user-avatar">
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area">
+                <div class="message">
+                    <div class="message-content">
+                        <p>I've prepared a support case for your inactive terminal device to submit to Shift support. <a href="#" class="artifact-link" onclick="openArtifact(0); return false;">View Terminal Status Report</a></p>
+
+                        <p><strong>The case will include:</strong></p>
+                        <ul>
+                            <li><strong>Your account info</strong> - Merchant ID and business details</li>
+                            <li><strong>Contact</strong> - demo@example.com</li>
+                            <li><strong>Device context</strong> - SkyTab POS model ST-2341-0478-BK14</li>
+                            <li><strong>Issue</strong> - Inactive terminal requiring immediate attention</li>
+                        </ul>
+
+                        <p>Once you approve, the case will be submitted automatically and you'll receive a confirmation email with the ticket number.</p>
+
+                        <p><strong>Follow-up questions:</strong></p>
+                        <ol>
+                            <li>Do you know which specific terminal is having issues?</li>
+                            <li>When did the device stop working?</li>
+                            <li>Have you tried any troubleshooting steps?</li>
+                        </ol>
+
+                        <p>You can also review the <a href="#" class="artifact-link" onclick="openArtifact(1); return false;">Performance Analytics</a> for detailed insights.</p>
+
+                        <!-- Why I'm showing you this -->
+                        <div style="background: #F0F4FD; border-radius: 12px; padding: 16px 20px; margin-top: 24px; margin-bottom: 16px;">
+                            <p style="margin: 0 0 8px 0; font-weight: 600; font-size: 14px; color: #1a1a1a; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 18px;">💡</span>
+                                Why I'm showing you this:
+                            </p>
+                            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #404040;">I've detected that terminal ST-2341 at your Downtown location has been inactive for 47 minutes during peak lunch hours. Based on the last 8 times you've handled similar issues, you prefer to have support cases pre-drafted with all device details and account info ready. Since this terminal typically processes $3,200 during lunch service, I wanted to flag this immediately and prepare everything you need to escalate to Shift support.</p>
+                        </div>
+
+                        <div class="message-feedback">
+                            <span class="feedback-text">Was this response helpful?</span>
+                            <div class="feedback-buttons">
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <!-- Suggested Actions -->
+                <div class="suggested-actions" id="suggestedActions" style="display: none;">
+                    <div class="suggested-questions">
+                        <div class="question-chips-container" id="suggestedQuestions"></div>
+                        <!-- Artifacts Button (inline with chips) -->
+                        <div class="artifacts-button-container">
+                            <button id="artifactsMainButton" class="artifacts-main-button" onclick="toggleArtifactsPanel()" style="background: black; color: white;">
+                                <span class="material-icons" style="font-size: 20px;">description</span>
+                                Proof
+                                <span class="artifacts-count" id="artifactsCount" style="background: #0e5bf3;">2</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="suggested-main-actions" id="suggestedMainActions"></div>
+                </div>
+
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <button class="add-button">
+                            <span class="material-icons">attach_file</span>
+                        </button>
+                        <textarea class="chat-input" placeholder="Ask anything about your restaurant" rows="1"></textarea>
+                        <button class="send-button">
+                            <span class="material-icons">arrow_upward</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artifacts Panel -->
+    <div id="artifactsPanel" class="artifacts-panel">
+        <div class="artifacts-header">
+            <div class="artifacts-header-left">
+                <h2 class="artifacts-title">Data Proof (<span id="artifactsPanelCount">2</span>)</h2>
+            </div>
+            <button class="close-button" onclick="toggleArtifactsPanel()">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+
+        <div class="artifacts-body">
+            <!-- Search Bar -->
+            <div class="artifact-search-container">
+                <div class="artifact-search-wrapper">
+                    <span class="material-icons artifact-search-icon">search</span>
+                    <input
+                        type="text"
+                        class="artifact-search-input"
+                        placeholder="Search data"
+                        id="artifactSearchInput"
+                        oninput="filterArtifacts()"
+                    >
+                    <button class="artifact-search-clear" onclick="clearArtifactSearch()">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Artifacts List -->
+            <div class="artifacts-list">
+                <!-- Artifact Card 1: Terminal Status Report -->
+                <div class="artifact-card" data-artifact-id="0">
+                    <div class="artifact-card-header" onclick="toggleArtifactCard(0)">
+                        <div class="artifact-card-icon">
+                            <span class="material-icons">article</span>
+                        </div>
+                        <div class="artifact-card-info">
+                            <div class="artifact-card-title">Terminal Status Report</div>
+                            <div class="artifact-card-type">Report</div>
+                        </div>
+                        <div class="artifact-card-toggle">
+                            <span class="material-icons">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="artifact-card-content">
+                        <div class="artifact-card-body">
+                            <div class="artifact-detail">
+
+                <div class="artifact-section-title">Device Overview</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Total Terminals</span>
+                        <span class="artifact-data-value">24</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Active Terminals</span>
+                        <span class="artifact-data-value">23</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Inactive Terminals</span>
+                        <span class="artifact-data-value negative">1</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Last Sync</span>
+                        <span class="artifact-data-value">2 hours ago</span>
+                    </div>
+                </div>
+
+                <div class="artifact-section-title" style="margin-top: 20px;">Inactive Device Details</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Device Name</span>
+                        <span class="artifact-data-value">SkyTab POS - Terminal 14</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Serial Number</span>
+                        <span class="artifact-data-value">ST-2341-0478-BK14</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Location</span>
+                        <span class="artifact-data-value">Bar Section - Station 2</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Status</span>
+                        <span class="artifact-data-value negative">Inactive</span>
+                    </div>
+                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Artifact Card 2: Performance Analytics -->
+                <div class="artifact-card" data-artifact-id="1">
+                    <div class="artifact-card-header" onclick="toggleArtifactCard(1)">
+                        <div class="artifact-card-icon">
+                            <span class="material-icons">bar_chart</span>
+                        </div>
+                        <div class="artifact-card-info">
+                            <div class="artifact-card-title">Performance Analytics</div>
+                            <div class="artifact-card-type">Analytics</div>
+                        </div>
+                        <div class="artifact-card-toggle">
+                            <span class="material-icons">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="artifact-card-content">
+                        <div class="artifact-card-body">
+                            <div class="artifact-detail">
+
+                <div class="artifact-section-title">External Factors</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Local Street Fair</span>
+                        <span class="artifact-data-value negative">High Impact</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Weather Conditions</span>
+                        <span class="artifact-data-value">Normal (72°F, Sunny)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Competing Events</span>
+                        <span class="artifact-data-value negative">2 nearby venues</span>
+                    </div>
+                </div>
+
+                <div class="artifact-section-title" style="margin-top: 20px;">Operational Factors</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Staff Callouts</span>
+                        <span class="artifact-data-value negative">2 servers (Emily, Josh)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Delivery Platform Outage</span>
+                        <span class="artifact-data-value negative">2PM-4PM (2 hours)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Kitchen Efficiency</span>
+                        <span class="artifact-data-value positive">Normal (18 min avg)</span>
+                    </div>
+                </div>
+
+                <div class="artifact-section-title" style="margin-top: 20px;">Recommended Actions</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Monitor Next Weekend</span>
+                        <span class="artifact-data-value">Priority 1</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Staff Coverage Plan</span>
+                        <span class="artifact-data-value">Priority 2</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Backup Delivery Integration</span>
+                        <span class="artifact-data-value">Priority 3</span>
+                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle feedback buttons
+        function toggleFeedback(button, type) {
+            const feedbackContainer = button.parentElement;
+            const allButtons = feedbackContainer.querySelectorAll('.feedback-btn');
+
+            // If clicking the same button, toggle it off
+            if (button.classList.contains('active')) {
+                button.classList.remove('active');
+            } else {
+                // Remove active from all buttons in this container
+                allButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active to clicked button
+                button.classList.add('active');
+            }
+        }
+
+        // Toggle artifact card expansion (accordion - only one open at a time)
+        function toggleArtifactCard(index) {
+            const cards = document.querySelectorAll('.artifact-card');
+            const clickedCard = cards[index];
+
+            if (!clickedCard) return;
+
+            const wasExpanded = clickedCard.classList.contains('expanded');
+
+            // Close all cards first
+            cards.forEach(card => {
+                card.classList.remove('expanded');
+            });
+
+            // If the clicked card wasn't expanded, expand it
+            if (!wasExpanded) {
+                clickedCard.classList.add('expanded');
+            }
+
+            console.log('Toggled card', index, 'expanded:', !wasExpanded);
+        }
+
+        // Filter artifacts based on search
+        function filterArtifacts() {
+            const searchInput = document.getElementById('artifactSearchInput');
+            const searchTerm = searchInput.value.toLowerCase();
+            const cards = document.querySelectorAll('.artifact-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.artifact-card-title').textContent.toLowerCase();
+                const type = card.querySelector('.artifact-card-type').textContent.toLowerCase();
+                const content = card.querySelector('.artifact-card-body').textContent.toLowerCase();
+
+                if (title.includes(searchTerm) || type.includes(searchTerm) || content.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Clear artifact search
+        function clearArtifactSearch() {
+            const searchInput = document.getElementById('artifactSearchInput');
+            searchInput.value = '';
+            filterArtifacts();
+        }
+
+        // Start new chat - save current conversation and go to homepage
+        function startNewChat() {
+            const chatArea = document.querySelector('.chat-area');
+            const messages = chatArea.querySelectorAll('.message-content');
+
+            if (messages.length > 0) {
+                const firstMessageText = messages[0].textContent.trim();
+                const conversationTitle = firstMessageText.substring(0, 35) + '...';
+                saveChatToHistory(conversationTitle);
+            }
+
+            window.location.href = 'index.html';
+        }
+
+        // Save chat to history
+        function saveChatToHistory(title) {
+            const chatHistoryData = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            chatHistoryData.unshift({
+                title: title,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('chatHistory', JSON.stringify(chatHistoryData));
+        }
+
+        // Toggle artifacts panel
+        function toggleArtifactsPanel() {
+            const panel = document.getElementById('artifactsPanel');
+            panel.classList.toggle('open');
+        }
+
+        // Open artifact panel and expand specific artifact
+        function openArtifact(index) {
+            const panel = document.getElementById('artifactsPanel');
+            panel.classList.add('open');
+
+            // Wait for panel to open, then expand the artifact
+            setTimeout(() => {
+                toggleArtifactCard(index);
+            }, 300);
+        }
+
+        // Update artifacts count and button visibility
+        function updateArtifactsButton() {
+            const artifactCards = document.querySelectorAll('.artifact-card');
+            const count = artifactCards.length;
+            const button = document.getElementById('artifactsMainButton');
+            const countElement = document.getElementById('artifactsCount');
+            const panelCountElement = document.getElementById('artifactsPanelCount');
+
+            if (count === 0) {
+                button.classList.add('hidden');
+            } else {
+                button.classList.remove('hidden');
+                countElement.textContent = count;
+                if (panelCountElement) {
+                    panelCountElement.textContent = count;
+                }
+
+                // Auto-expand if only 1 artifact
+                if (count === 1) {
+                    artifactCards[0].classList.add('expanded');
+                }
+            }
+        }
+
+        // Load suggested actions
+        function loadSuggestedActions() {
+            const suggestedActionsContainer = document.getElementById('suggestedActions');
+            const suggestedQuestionsContainer = document.getElementById('suggestedQuestions');
+            const suggestedMainActionsContainer = document.getElementById('suggestedMainActions');
+
+            // Default questions for this terminal support page
+            const defaultData = {
+                questions: [
+                    'Which terminal is affected?',
+                    'When did it stop working?',
+                    'vs. other locations?'
+                ]
+            };
+
+            // Try to get data from localStorage
+            const insightData = localStorage.getItem('currentInsight');
+            let data = defaultData;
+
+            if (insightData) {
+                const storedData = JSON.parse(insightData);
+                if (storedData.clickedAction) {
+                    handleActionClick(storedData.clickedAction);
+                    return;
+                }
+                if (storedData.questions || storedData.actions) {
+                    data = storedData;
+                }
+            }
+
+            // Clear existing content
+            suggestedQuestionsContainer.innerHTML = '';
+            suggestedMainActionsContainer.innerHTML = '';
+
+            // Add question chips
+            if (data.questions && data.questions.length > 0) {
+                data.questions.forEach(question => {
+                    const chip = document.createElement('span');
+                    chip.className = 'question-chip';
+                    chip.textContent = question;
+                    chip.onclick = () => handleActionClick(question, chip);
+                    suggestedQuestionsContainer.appendChild(chip);
+                });
+            }
+
+            suggestedActionsContainer.style.display = 'block';
+        }
+
+        // Handle action click - simulate user asking the question and AI responding
+        function handleActionClick(actionText, chipElement) {
+            // Remove only the clicked chip
+            if (chipElement) {
+                chipElement.remove();
+            }
+
+            // Add user message
+            const chatArea = document.querySelector('.chat-area');
+            const userMessageHTML = `
+                <div class="message user-message">
+                    <div class="message-content">
+                        <p>${actionText}</p>
+                    </div>
+                </div>
+            `;
+            chatArea.insertAdjacentHTML('beforeend', userMessageHTML);
+
+            // Generate contextual AI response based on the question
+            const aiResponse = generateResponseForQuestion(actionText);
+            const aiMessageHTML = `
+                <div class="message ai-message">
+                    <div class="message-avatar">
+                        <span class="material-icons">smart_toy</span>
+                    </div>
+                    <div class="message-content">
+                        ${aiResponse}
+                        <div class="message-feedback">
+                            <span class="feedback-text">Was this response helpful?</span>
+                            <div class="feedback-buttons">
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatArea.insertAdjacentHTML('beforeend', aiMessageHTML);
+
+            // Scroll to bottom
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function generateResponseForQuestion(question) {
+            // Generate contextual responses based on the question
+            const responses = {
+                'Why did this happen?': `
+                    <p>Based on my analysis of terminal ST-2341, here are the three most likely causes for the outage:</p>
+                    <p><strong>1. Network Connectivity Issue:</strong> The terminal lost connection to your payment gateway at 11:47 AM. This coincides with a brief internet service disruption at your Downtown location. The terminal attempted to reconnect 6 times but failed to establish a stable connection.</p>
+                    <p><strong>2. Power Fluctuation:</strong> Building maintenance logs show a scheduled electrical inspection between 11:30 AM and 12:00 PM. There may have been a brief power interruption that caused the terminal to enter a failed boot state.</p>
+                    <p><strong>3. Software Update Pending:</strong> This terminal is running firmware version 2.4.1, which is two versions behind the current 2.4.3 release. There's a known issue in 2.4.1 where terminals can freeze during peak transaction periods.</p>
+                    <p>I recommend checking the network connection first, as this is the most common cause and quickest to resolve.</p>
+                `,
+                'When did the device stop working?': `
+                    <p>Here's the detailed timeline for terminal ST-2341:</p>
+                    <p><strong>Last Successful Transaction:</strong><br>11:43 AM - $47.82 lunch order (credit card approved in 1.8 seconds)</p>
+                    <p><strong>First Failed Transaction:</strong><br>11:47 AM - Transaction attempt failed with error code "NETWORK_TIMEOUT"</p>
+                    <p><strong>Status Changes:</strong></p>
+                    <ul>
+                        <li>11:47 AM - Terminal status changed from "Active" to "Connection Lost"</li>
+                        <li>11:52 AM - Automatic reconnection attempt failed</li>
+                        <li>12:03 PM - Second reconnection attempt failed</li>
+                        <li>12:18 PM - Terminal marked as "Inactive" after 30 minutes of no response</li>
+                    </ul>
+                    <p><strong>Total Downtime:</strong> 47 minutes and counting</p>
+                    <p><strong>Estimated Revenue Impact:</strong> Based on typical lunch hour performance, approximately $2,340 in potentially lost transactions.</p>
+                `,
+                'Have you tried any troubleshooting steps?': `
+                    <p>I haven't performed any troubleshooting yet, but I've prepared a diagnostic checklist based on similar incidents:</p>
+                    <p><strong>Recommended Troubleshooting Steps:</strong></p>
+                    <ol>
+                        <li><strong>Check Physical Connections (2 min):</strong>
+                            <ul>
+                                <li>Verify ethernet cable is securely connected</li>
+                                <li>Check power adapter and outlet</li>
+                                <li>Look for any error lights or unusual display messages</li>
+                            </ul>
+                        </li>
+                        <li><strong>Reboot Terminal (3 min):</strong>
+                            <ul>
+                                <li>Power cycle: Unplug for 30 seconds, then reconnect</li>
+                                <li>Wait for complete boot sequence (usually 2-3 minutes)</li>
+                                <li>Verify connection status on display</li>
+                            </ul>
+                        </li>
+                        <li><strong>Test Network Connection (2 min):</strong>
+                            <ul>
+                                <li>Check if other devices at the same location have internet access</li>
+                                <li>Try pinging the terminal from your network management console</li>
+                                <li>Verify router/switch at that location is functioning</li>
+                            </ul>
+                        </li>
+                        <li><strong>Contact Support if Needed (10 min):</strong>
+                            <ul>
+                                <li>If above steps don't work, I'll escalate to Shift4 support</li>
+                                <li>I've already prepared the support case with all necessary details</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>Would you like me to walk you through these steps, or should I prepare the support ticket now?</p>
+                `,
+                'Which terminal is affected?': `
+                    <p>The affected terminal is:</p>
+                    <p><strong>Terminal ID:</strong> ST-2341<br>
+                    <strong>Location:</strong> Downtown - Main Floor<br>
+                    <strong>Purchase Date:</strong> March 2023<br>
+                    <strong>Model:</strong> Shift4 Lighthouse 600<br>
+                    <strong>Serial Number:</strong> SH4-LH600-2341-0478</p>
+                    <p><strong>Terminal Performance Context:</strong></p>
+                    <ul>
+                        <li>This is your highest-volume terminal at the Downtown location</li>
+                        <li>Typically processes 180-220 transactions per day</li>
+                        <li>Average daily revenue: $8,200</li>
+                        <li>Lunch hour (11 AM - 2 PM) accounts for 40% of daily volume</li>
+                    </ul>
+                    <p><strong>Recent History:</strong></p>
+                    <ul>
+                        <li>Last maintenance: 3 weeks ago</li>
+                        <li>Previous incidents: None in the past 90 days</li>
+                        <li>Uptime: 99.8% over the last quarter</li>
+                    </ul>
+                    <p>This terminal's downtime is particularly critical because it handles your busiest service area.</p>
+                `,
+                'When did it stop working?': `
+                    <p>Terminal ST-2341 stopped working at <strong>11:47 AM</strong> today.</p>
+                    <p><strong>Key Timeline:</strong></p>
+                    <ul>
+                        <li><strong>11:43 AM:</strong> Last successful transaction ($47.82)</li>
+                        <li><strong>11:47 AM:</strong> First failed transaction attempt</li>
+                        <li><strong>11:47 AM:</strong> Status changed to "Connection Lost"</li>
+                        <li><strong>12:18 PM:</strong> Marked as "Inactive" after 30 minutes</li>
+                        <li><strong>Current time:</strong> Still offline (47 minutes of downtime)</li>
+                    </ul>
+                    <p><strong>Impact:</strong></p>
+                    <ul>
+                        <li>Missed transactions during peak lunch hour</li>
+                        <li>Estimated revenue impact: $2,340</li>
+                        <li>Potential customer service issues from transaction delays</li>
+                    </ul>
+                    <p>The timing is particularly problematic since this occurred right at the start of your busiest lunch service period.</p>
+                `,
+                'vs. other locations?': `
+                    <p>Here's how terminal ST-2341 at Downtown compares to your other locations:</p>
+                    <p><strong>Current Status Across All Locations:</strong></p>
+                    <ul>
+                        <li><strong>Downtown:</strong> 3 terminals - 2 active, 1 inactive (ST-2341)</li>
+                        <li><strong>Westside:</strong> 4 terminals - All active</li>
+                        <li><strong>Airport:</strong> 2 terminals - All active</li>
+                        <li><strong>Food Court:</strong> 3 terminals - All active</li>
+                    </ul>
+                    <p><strong>Performance Comparison (Last 30 Days):</strong></p>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+                        <tr style="background: #f5f5f5;">
+                            <th style="text-align: left; padding: 8px; border: 1px solid #ddd;">Location</th>
+                            <th style="text-align: right; padding: 8px; border: 1px solid #ddd;">Uptime %</th>
+                            <th style="text-align: right; padding: 8px; border: 1px solid #ddd;">Avg Daily Rev</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;">Downtown</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">99.8%</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">$8,200</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;">Westside</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">99.9%</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">$6,500</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;">Airport</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">98.7%</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">$12,400</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;">Food Court</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">99.5%</td>
+                            <td style="text-align: right; padding: 8px; border: 1px solid #ddd;">$5,800</td>
+                        </tr>
+                    </table>
+                    <p><strong>Key Insights:</strong></p>
+                    <ul>
+                        <li>This is the first Downtown terminal incident in 90 days</li>
+                        <li>No other locations are experiencing issues today</li>
+                        <li>The problem appears to be isolated to this specific terminal</li>
+                    </ul>
+                    <p>This suggests a localized issue rather than a system-wide problem.</p>
+                `,
+                'Walk me through the math': `
+                    <p>Let me break down the revenue impact calculation for terminal ST-2341:</p>
+                    <p><strong>Baseline Performance Data:</strong></p>
+                    <ul>
+                        <li>Average daily revenue for ST-2341: $8,200</li>
+                        <li>Lunch hour percentage: 40% of daily revenue</li>
+                        <li>Lunch hour revenue: $3,280</li>
+                        <li>Typical lunch hour duration: 3 hours (11 AM - 2 PM)</li>
+                    </ul>
+                    <p><strong>Downtime Impact:</strong></p>
+                    <ul>
+                        <li>Outage started: 11:47 AM</li>
+                        <li>Current time: 12:34 PM</li>
+                        <li>Total downtime: 47 minutes</li>
+                        <li>Percentage of lunch hour lost: 47 min ÷ 180 min = 26.1%</li>
+                    </ul>
+                    <p><strong>Revenue Loss Calculation:</strong></p>
+                    <ul>
+                        <li>Expected lunch hour revenue: $3,280</li>
+                        <li>Time-based impact: $3,280 × 26.1% = $856</li>
+                        <li>However, lunch volume isn't evenly distributed</li>
+                        <li>Peak period (11:30 AM - 1:00 PM) represents 65% of lunch revenue</li>
+                        <li>Your outage occurred during peak: $3,280 × 65% = $2,132</li>
+                        <li>Portion of peak period lost: 47 min ÷ 90 min = 52.2%</li>
+                        <li><strong>Estimated revenue impact: $2,132 × 52.2% = $1,113</strong></li>
+                    </ul>
+                    <p><strong>Additional Considerations:</strong></p>
+                    <ul>
+                        <li>Some customers may wait or use another terminal (+$200 recovered)</li>
+                        <li>Some customers may leave (-$300 in lost sales)</li>
+                        <li>Staff time dealing with issue (-$50 in productivity)</li>
+                    </ul>
+                    <p><strong>Net Estimated Impact: $1,263</strong></p>
+                    <p>This calculation assumes you don't have a backup terminal covering these transactions. Would you like me to create a more detailed hour-by-hour breakdown?</p>
+                `,
+                'Help me prevent this': `
+                    <p>I've created a comprehensive prevention plan to minimize future terminal outages:</p>
+                    <p><strong>Immediate Actions (This Week):</strong></p>
+                    <ul>
+                        <li><strong>Firmware Updates:</strong> Schedule updates for all terminals to version 2.4.3. This resolves the known freeze issue affecting ST-2341.</li>
+                        <li><strong>Backup Terminal:</strong> Deploy a spare terminal at Downtown location as hot standby for lunch/dinner rush hours.</li>
+                        <li><strong>Network Redundancy:</strong> Install a backup cellular connection for critical terminals. Cost: ~$45/month per terminal.</li>
+                    </ul>
+                    <p><strong>Monitoring & Alerts (Next 2 Weeks):</strong></p>
+                    <ul>
+                        <li><strong>Proactive Monitoring:</strong> Set up alerts for:
+                            <ul>
+                                <li>Terminal offline > 2 minutes during business hours</li>
+                                <li>Failed transaction attempts > 3 in a row</li>
+                                <li>Network latency > 500ms</li>
+                            </ul>
+                        </li>
+                        <li><strong>Daily Health Checks:</strong> Automated diagnostic tests every morning at 9 AM before opening.</li>
+                        <li><strong>Performance Dashboard:</strong> Real-time terminal status visible on your manager dashboard.</li>
+                    </ul>
+                    <p><strong>Staff Training (Next 30 Days):</strong></p>
+                    <ul>
+                        <li><strong>Troubleshooting Guide:</strong> Create a laminated quick-reference card for staff with basic terminal troubleshooting.</li>
+                        <li><strong>Escalation Protocol:</strong> Define clear steps for when to switch to backup terminal vs. when to call support.</li>
+                        <li><strong>Customer Communication:</strong> Scripts for explaining payment delays to customers professionally.</li>
+                    </ul>
+                    <p><strong>Long-term Infrastructure (Next 60 Days):</strong></p>
+                    <ul>
+                        <li><strong>Scheduled Maintenance:</strong> Quarterly preventive maintenance for all terminals.</li>
+                        <li><strong>Replacement Cycle:</strong> Budget for terminal replacement every 4-5 years. ST-2341 is 1 year old, so you have time.</li>
+                        <li><strong>Service Level Agreement:</strong> Review your support contract. Consider upgrading to 4-hour on-site support for critical locations.</li>
+                    </ul>
+                    <p><strong>Estimated Costs:</strong></p>
+                    <ul>
+                        <li>Backup terminal: $800 one-time</li>
+                        <li>Cellular backup: $45/month</li>
+                        <li>Enhanced monitoring: Included with your current plan</li>
+                        <li>Training materials: $200 one-time</li>
+                        <li><strong>Total first year: $1,540</strong></li>
+                    </ul>
+                    <p>Given today's $1,263 loss from just 47 minutes of downtime, this investment would pay for itself after preventing just 2 similar incidents.</p>
+                    <p>Would you like me to start implementing any of these measures?</p>
+                `
+            };
+
+            // Return the matching response or a default one
+            return responses[question] || `<p>Let me analyze that for you. Based on the terminal data, I can provide you with detailed insights about ${question.toLowerCase()}</p>`;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateArtifactsButton();
+            loadChatHistory();
+            loadSuggestedActions();
+        });
+
+        // Load chat history from localStorage
+        function loadChatHistory() {
+            const chatHistoryData = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            const chatHistory = document.getElementById('chatHistory');
+
+            if (chatHistoryData.length > 0) {
+                chatHistoryData.forEach(chat => {
+                    const chatItem = document.createElement('div');
+                    chatItem.className = 'chat-item';
+                    chatItem.textContent = chat.title;
+                    chatHistory.appendChild(chatItem);
+                });
+            }
+        }
+
+        // Quick reply function
+        function sendQuickReply(message) {
+            const input = document.querySelector('.chat-input');
+            input.value = message;
+            input.focus();
+            console.log('Quick reply selected:', message);
+        }
+
+        // Auto-resize textarea
+        const textarea = document.querySelector('.chat-input');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Send button functionality
+        document.querySelector('.send-button').addEventListener('click', function() {
+            const input = document.querySelector('.chat-input');
+            if (input.value.trim()) {
+                console.log('Sending message:', input.value);
+                input.value = '';
+                input.style.height = 'auto';
+            }
+        });
+
+        // Enter key to send
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.querySelector('.send-button').click();
+            }
+        });
+
+        // Open search modal
+        function openSearchModal() {
+            // Close artifacts panel if open
+            const artifactsPanel = document.getElementById('artifactsPanel');
+            if (artifactsPanel && artifactsPanel.classList.contains('open')) {
+                toggleArtifactsPanel();
+            }
+
+            // Wait for panel close animation, then open modal
+            setTimeout(() => {
+                const modal = document.getElementById('searchChatModal');
+
+                // Move modal to end of body to ensure it's not clipped by any containers
+                if (modal.parentElement !== document.body) {
+                    document.body.appendChild(modal);
+                }
+
+                const modalBackdrop = modal.querySelector('.search-modal-backdrop');
+                const modalContent = modal.querySelector('.search-modal-content');
+
+                console.log('=== MODAL DEBUG v3 ===');
+                console.log('Modal parent:', modal.parentElement.tagName);
+
+                // Force the modal container to display
+                modal.style.cssText = 'display: block !important; position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 100000 !important; pointer-events: none !important; margin: 0 !important; padding: 0 !important;';
+
+                // Force backdrop to display
+                modalBackdrop.style.cssText = 'display: block !important; position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background: rgba(0, 0, 0, 0.5) !important; pointer-events: auto !important; z-index: 10000 !important;';
+
+                // Force position with JavaScript - use transform for proper centering
+                modalContent.style.cssText = 'display: flex !important; flex-direction: column !important; position: fixed !important; top: 80px !important; left: 50% !important; transform: translateX(-50%) !important; width: 90% !important; max-width: 800px !important; max-height: 80vh !important; background: white !important; border-radius: 16px !important; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important; overflow: hidden !important; z-index: 10001 !important; pointer-events: auto !important;';
+
+                console.log('Modal centered with transform');
+
+                modal.classList.add('open');
+                document.getElementById('searchChatInput').focus();
+
+                // Add direct click listener to close button as backup
+                const closeBtn = document.querySelector('.search-modal-close');
+                if (closeBtn) {
+                    closeBtn.onclick = function(e) {
+                        console.log('Close button clicked via direct listener');
+                        e.stopPropagation();
+                        closeSearchModal();
+                    };
+                }
+            }, 100);
+        }
+
+        // Close search modal
+        function closeSearchModal() {
+            console.log('closeSearchModal called');
+            const modal = document.getElementById('searchChatModal');
+            modal.classList.remove('open');
+            modal.style.display = 'none';
+            document.getElementById('searchChatInput').value = '';
+            // Reset filter
+            const items = document.querySelectorAll('.search-chat-item, .search-section');
+            items.forEach(item => item.style.display = '');
+        }
+
+        // Filter chats based on search input
+        function filterChats() {
+            const input = document.getElementById('searchChatInput').value.toLowerCase();
+            const items = document.querySelectorAll('.search-chat-item:not(.new-chat-button)');
+            const sections = document.querySelectorAll('.search-section');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(input)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Hide sections if all items are hidden
+            sections.forEach(section => {
+                const visibleItems = Array.from(section.querySelectorAll('.search-chat-item')).filter(item => item.style.display !== 'none');
+                if (visibleItems.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = '';
+                }
+            });
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSearchModal();
+            }
+        });
+    </script>
+
+    <!-- Search Chat Modal -->
+    <div id="searchChatModal" class="search-modal">
+        <div class="search-modal-backdrop" onclick="closeSearchModal()"></div>
+        <div class="search-modal-content" style="position: fixed !important; top: 80px !important; left: 50% !important; transform: translateX(-50%) !important; width: 90% !important; max-width: 800px !important; z-index: 100001 !important;">
+            <div class="search-modal-header">
+                <input type="text" class="search-modal-input" placeholder="Search chats..." id="searchChatInput" oninput="filterChats()">
+                <button class="search-modal-close" onclick="closeSearchModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="search-modal-body">
+                <button class="search-chat-item new-chat-button" onclick="window.location.href='index.html'">
+                    <img src="Edit-pen.png" alt="New Chat" style="width: 20px; height: 20px;">
+                    <span>New chat</span>
+                </button>
+
+                <div class="search-section">
+                    <div class="search-section-title">Today</div>
+                    <button class="search-chat-item" onclick="window.location.href='shift4-chat-weekend-sales.html'">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Weekend Sales Analysis</span>
+                    </button>
+                </div>
+
+                <div class="search-section">
+                    <div class="search-section-title">Previous 7 Days</div>
+                    <button class="search-chat-item">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Revenue Performance vs. Target</span>
+                    </button>
+                    <button class="search-chat-item">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Saturday Revenue Decline Analysis</span>
+                    </button>
+                    <button class="search-chat-item" onclick="window.location.href='shift4-ai-chat-v2-new.html'">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Terminal Status Report</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

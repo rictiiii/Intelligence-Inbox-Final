@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekend Sales Analysis - SHIFT4 AI Chat V2</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined">
+    <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            height: 100vh;
+            overflow: visible;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #fafafa;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .logo {
+            padding: 0 20px 24px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 24px;
+            width: auto;
+        }
+
+        .sidebar-actions {
+            padding: 0 12px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a1a1a;
+            transition: background 0.15s ease;
+            text-align: left;
+        }
+
+        .sidebar-button:hover {
+            background: #f5f5f5;
+        }
+
+        .sidebar-button .material-icons,
+        .sidebar-button img {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #1a1a1a;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+
+        .chat-history-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #737373;
+            padding: 8px 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-item {
+            position: relative;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #525252;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.15s ease;
+        }
+
+        .chat-item:hover {
+            background: #f5f5f5;
+        }
+
+        .chat-item.active {
+            background: #e0e7ff;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px 60px 24px;
+            background: linear-gradient(to top, rgba(245, 245, 245, 0) 0%, rgba(245, 245, 245, 0.95) 40%, rgba(245, 245, 245, 1) 70%);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .header > * {
+            pointer-events: auto;
+        }
+
+        .restaurant-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #fafafa;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1a1a1a;
+        }
+
+        .restaurant-selector .material-icons {
+            font-size: 18px;
+            color: #737373;
+        }
+
+        .restaurant-name {
+            font-weight: 500;
+        }
+
+        .restaurant-id {
+            color: #737373;
+            margin-left: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .icon-button:hover {
+            background: #f5f5f5;
+        }
+
+        .icon-button .material-icons {
+            font-size: 22px;
+            color: #525252;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            padding-top: 120px;
+            padding-bottom: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: transparent;
+        }
+
+        .message {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .message-content {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            line-height: 1.6;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .message-content p {
+            margin-bottom: 16px;
+        }
+
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-content strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .message-content ul {
+            margin: 16px 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .message-content ul li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .message-content ul li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #1a1a1a;
+            font-weight: bold;
+        }
+
+        .message-content .artifact-link {
+            color: #2563eb;
+            text-decoration: underline;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .message-content .artifact-link:hover {
+            color: #1d4ed8;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .message-action-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+        }
+
+        .message-action-btn.primary {
+            background: #2563eb;
+            color: #ffffff;
+            border: 1px solid #2563eb;
+        }
+
+        .message-action-btn.primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .message-action-btn.primary:active,
+        .message-action-btn.primary.pressed {
+            background: #1e40af;
+            border-color: #1e40af;
+            transform: scale(0.98);
+        }
+
+        .message-action-btn.secondary {
+            background: #ffffff;
+            color: #525252;
+            border: 1px solid #e5e5e5;
+        }
+
+        .message-action-btn.secondary:hover {
+            background: #f9fafb;
+            border-color: #d4d4d4;
+        }
+
+        .message-action-btn.secondary:active,
+        .message-action-btn.secondary.pressed {
+            background: #f5f5f5;
+            border-color: #d4d4d4;
+            transform: scale(0.98);
+        }
+
+        /* User Message Styling */
+        .user-message {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .user-message .message-content {
+            background: transparent;
+            border: 1px solid #e5e5e5;
+            max-width: 70%;
+            padding: 12px 16px;
+        }
+
+        /* AI Message Styling */
+        .ai-message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .message-avatar {
+            display: none;
+        }
+
+        .ai-message .message-content {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .message-feedback {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f5f5f5;
+        }
+
+        .feedback-text {
+            font-size: 14px;
+            color: #737373;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .feedback-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .feedback-btn .feedback-icon {
+            width: 20px;
+            height: 20px;
+            color: #737373;
+            flex-shrink: 0;
+        }
+
+        .feedback-btn .feedback-icon-outlined {
+            display: block;
+        }
+
+        .feedback-btn .feedback-icon-filled {
+            display: none;
+        }
+
+        .feedback-btn.active .feedback-icon-outlined {
+            display: none;
+        }
+
+        .feedback-btn.active .feedback-icon-filled {
+            display: block;
+            color: #2563eb;
+        }
+
+        .artifacts-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: #f0f4ff;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .artifacts-section:hover {
+            background: #e5edff;
+        }
+
+        .artifacts-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .artifacts-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .artifacts-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 8px;
+            background: #2563eb;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .artifacts-section .material-icons {
+            font-size: 20px;
+            color: #525252;
+        }
+
+        /* Artifacts Button (now inline with chips) */
+        .artifacts-button-container {
+            flex-shrink: 0;
+        }
+
+        .artifacts-main-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .artifacts-main-button:hover {
+            background: #1d4ed8;
+        }
+
+        .artifacts-main-button .artifacts-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .artifacts-main-button.hidden {
+            display: none;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 60px 24px 24px;
+            background: linear-gradient(to bottom, rgba(245, 245, 245, 0) 0%, rgba(245, 245, 245, 0.95) 40%, rgba(245, 245, 245, 1) 70%);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+        }
+
+        .input-area > * {
+            pointer-events: auto;
+        }
+
+        .input-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Suggested Actions */
+        .suggested-actions {
+            max-width: 800px;
+            margin: 0 auto 16px;
+            display: block;
+        }
+
+        .suggested-questions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .question-chips-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            flex: 1;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        .question-chips-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .question-chip {
+            padding: 8px 16px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #2563eb;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .question-chip:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .suggested-main-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-chip {
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+        }
+
+        .action-chip.primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .action-chip.primary:hover {
+            background: #1d4ed8;
+        }
+
+        .action-chip.secondary {
+            background: #ffffff;
+            color: #525252;
+            border: 1px solid #e5e5e5;
+        }
+
+        .action-chip.secondary:hover {
+            background: #f9fafb;
+            border-color: #d4d4d4;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 30px;
+            transition: all 0.15s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .add-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .add-button .material-icons {
+            font-size: 24px;
+            color: #737373;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #1a1a1a;
+            outline: none;
+            resize: none;
+            max-height: 120px;
+            line-height: 1.5;
+            padding: 2px 0;
+        }
+
+        .chat-input::placeholder {
+            color: #a3a3a3;
+        }
+
+        .send-button {
+            background: #737373;
+            border: none;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s ease;
+        }
+
+        .send-button:hover {
+            background: #525252;
+        }
+
+        .send-button .material-icons {
+            font-size: 20px;
+            color: white;
+        }
+
+        /* Artifacts Panel - Same as v2 */
+        .artifacts-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 700px;
+            height: 100vh;
+            background: #f5f5f5;
+            box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .artifacts-panel.open {
+            transform: translateX(0);
+        }
+
+        .artifacts-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            background: #f5f5f5;
+        }
+
+        .artifacts-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .artifacts-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .nav-toggle-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .nav-toggle-button:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-toggle-button .material-icons {
+            font-size: 22px;
+            color: #525252;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .close-button:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .close-button .material-icons {
+            font-size: 24px;
+            color: #525252;
+        }
+
+        .artifacts-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Search Bar */
+        .artifact-search-container {
+            padding: 20px 24px 16px;
+        }
+
+        .artifact-search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .artifact-search-input {
+            width: 100%;
+            padding: 10px 40px 10px 40px;
+            border: none;
+            border-radius: 24px;
+            font-size: 14px;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #1a1a1a;
+            outline: none;
+            transition: all 0.15s ease;
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .artifact-search-input:focus {
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .artifact-search-input::placeholder {
+            color: #a3a3a3;
+        }
+
+        .artifact-search-icon {
+            position: absolute;
+            left: 12px;
+            color: #737373;
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        .artifact-search-clear {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .artifact-search-clear:hover {
+            background: #f5f5f5;
+        }
+
+        .artifact-search-clear .material-icons {
+            font-size: 18px;
+            color: #737373;
+        }
+
+        .artifact-search-input:not(:placeholder-shown) ~ .artifact-search-clear {
+            display: flex;
+        }
+
+        /* Artifacts List */
+        .artifacts-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 24px 24px;
+        }
+
+        .artifact-card {
+            background: #ffffff;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            border: 1px solid #e5e5e5;
+            overflow: hidden;
+        }
+
+        .artifact-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .artifact-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .artifact-card-header:hover {
+            background: #fafafa;
+        }
+
+        .artifact-card.expanded .artifact-card-header {
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .artifact-card-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: #e0e7ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .artifact-card-icon .material-icons {
+            font-size: 20px;
+            color: #2563eb;
+        }
+
+        .artifact-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .artifact-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 2px;
+        }
+
+        .artifact-card-type {
+            font-size: 12px;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .artifact-card-toggle {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #737373;
+            transition: transform 0.2s ease;
+        }
+
+        .artifact-card.expanded .artifact-card-toggle {
+            transform: rotate(180deg);
+        }
+
+        .artifact-card-toggle .material-icons {
+            font-size: 20px;
+        }
+
+        .artifact-card-content {
+            display: none;
+        }
+
+        .artifact-card.expanded .artifact-card-content {
+            display: block;
+        }
+
+        .artifact-card-body {
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .artifact-section {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .artifact-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .artifact-section:first-child {
+            margin-top: 0;
+        }
+
+        .artifact-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .artifact-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .artifact-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .artifact-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .artifact-data-container {
+            margin-top: 12px;
+        }
+
+        .artifact-data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+        }
+
+        .artifact-data-row:first-child {
+            padding-top: 0;
+        }
+
+        .artifact-data-row:last-child {
+            padding-bottom: 0;
+        }
+
+        .artifact-data-label {
+            font-size: 14px;
+            color: #525252;
+        }
+
+        .artifact-data-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .artifact-data-value.negative {
+            color: #dc2626;
+        }
+
+        .artifact-data-value.positive {
+            color: #059669;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 200px;
+            background: #f9fafb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d4;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a3a3a3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Search Modal */
+        .search-modal {
+            display: none;
+            position: fixed;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 100000 !important;
+            pointer-events: none;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .search-modal.open {
+            display: block !important;
+            pointer-events: auto;
+        }
+
+        .search-modal-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(0, 0, 0, 0.5) !important;
+            pointer-events: auto !important;
+            z-index: 10000 !important;
+        }
+
+        .search-modal-content {
+            position: fixed !important;
+            top: 80px !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: translateX(-50%) !important;
+            width: 90% !important;
+            max-width: 800px !important;
+            max-height: 80vh !important;
+            background: white !important;
+            border-radius: 16px !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            pointer-events: auto !important;
+            z-index: 10001 !important;
+            margin: 0 !important;
+        }
+
+        .search-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px 24px 16px 24px;
+            border-bottom: 1px solid #e5e5e5;
+            pointer-events: auto;
+        }
+
+        .search-modal-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 20px;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #1a1a1a;
+        }
+
+        .search-modal-input::placeholder {
+            color: #a3a3a3;
+        }
+
+        .search-modal-close {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #737373;
+            transition: background 0.15s ease;
+            pointer-events: auto !important;
+            position: relative;
+            z-index: 10002;
+        }
+
+        .search-modal-close:hover {
+            background: #f5f5f5;
+        }
+
+        .search-modal-close .material-icons {
+            font-size: 24px;
+            pointer-events: none;
+        }
+
+        .search-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 24px 24px 24px;
+        }
+
+        .search-chat-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Nunito Sans', sans-serif;
+            font-size: 16px;
+            color: #1a1a1a;
+            transition: background 0.15s ease;
+            margin-bottom: 4px;
+        }
+
+        .search-chat-item:hover {
+            background: #f5f5f5;
+        }
+
+        .search-chat-item .material-icons-outlined {
+            font-size: 24px;
+            color: #737373;
+        }
+
+        .search-chat-item.new-chat-button {
+            background: #f5f5f5;
+            margin-bottom: 16px;
+        }
+
+        .search-chat-item.new-chat-button:hover {
+            background: #e5e5e5;
+        }
+
+        .search-section {
+            margin-bottom: 24px;
+        }
+
+        .search-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #737373;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            padding: 0 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <img src="Logo.png" alt="SHIFT4">
+            </div>
+
+            <div class="sidebar-actions">
+                <button class="sidebar-button" onclick="startNewChat()">
+                    <img src="Edit-pen.png" alt="New Chat">
+                    <span>New Chat</span>
+                </button>
+                <button class="sidebar-button" onclick="openSearchModal()">
+                    <span class="material-icons">search</span>
+                    <span>Search Chat</span>
+                </button>
+                <button class="sidebar-button" style="justify-content: space-between;">
+                    <span style="display: flex; align-items: center; gap: 12px;">
+                        <span class="material-icons-outlined">location_on</span>
+                        <span>Peter's Grill Brooklyn</span>
+                    </span>
+                    <span class="material-icons" style="color: #737373; font-size: 18px;">expand_more</span>
+                </button>
+                <button class="sidebar-button">
+                    <span class="material-icons">support</span>
+                    <span>Support</span>
+                </button>
+            </div>
+
+            <div class="chat-history" id="chatHistory">
+                <div class="chat-history-title">Chat History</div>
+                <div class="chat-item active">Weekend Sales Analysis</div>
+                <div class="chat-item">Revenue Performance vs. Targ...</div>
+                <div class="chat-item">Saturday Revenue Decline Ana...</div>
+                <div class="chat-item">Revenue Performance vs. Fore...</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div></div>
+                <div class="header-actions">
+                    <button class="icon-button">
+                        <span class="material-icons">notifications</span>
+                    </button>
+                    <img src="Ellipse.png" alt="User" class="user-avatar">
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area">
+                <div class="message">
+                    <div class="message-content">
+                        <p>I've analyzed your weekend sales performance and identified a significant decline. Here's what I found:</p>
+
+                        <p><strong>Saturday Sales Down 18%</strong></p>
+
+                        <p>Your Saturday revenue dropped <strong>$2,847</strong> compared to last week, representing an 18% decline. This is concerning as Saturdays are typically your busiest day.</p>
+
+                        <p><strong>Key Findings:</strong></p>
+                        <ul>
+                            <li><strong>Lunch service:</strong> Down 22% ($1,560 loss)</li>
+                            <li><strong>Dinner service:</strong> Down 15% ($1,287 loss)</li>
+                            <li><strong>Customer count:</strong> Decreased by 42 covers</li>
+                            <li><strong>Average check:</strong> Remained stable at $34.50</li>
+                        </ul>
+
+                        <p><strong>Potential Causes:</strong></p>
+                        <ul>
+                            <li>Local street fair on neighboring block (reduced foot traffic)</li>
+                            <li>Two key servers called out sick</li>
+                            <li>Delivery platform experienced outage (2PM-4PM)</li>
+                        </ul>
+
+                        <p><strong>Recommendations:</strong></p>
+                        <ul>
+                            <li>Monitor this weekend's performance for trend confirmation</li>
+                            <li>Consider promotional offers to recapture lost customers</li>
+                            <li>Ensure adequate staffing for upcoming weekends</li>
+                            <li>Add backup delivery platform integration</li>
+                        </ul>
+
+                        <p>View the detailed <a href="#" class="artifact-link" onclick="openArtifact(0); return false;">Weekend Sales Comparison</a> and <a href="#" class="artifact-link" onclick="openArtifact(1); return false;">Contributing Factors</a> in the artifacts panel to see hourly breakdowns and comparisons.</p>
+
+                        <!-- Why I'm showing you this -->
+                        <div style="background: #F0F4FD; border-radius: 12px; padding: 16px 20px; margin-top: 24px; margin-bottom: 16px;">
+                            <p style="margin: 0 0 8px 0; font-weight: 600; font-size: 14px; color: #1a1a1a; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 18px;">💡</span>
+                                Why I'm showing you this:
+                            </p>
+                            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #404040;">I noticed Saturday's revenue dropped significantly compared to your typical weekend performance. Since I've learned that you usually review weekend sales first thing Monday morning, and Saturday typically represents 28% of your weekly revenue, I wanted to flag this decline early so you can investigate before your team meeting.</p>
+                        </div>
+
+                        <div class="message-feedback">
+                            <span class="feedback-text">Was this response helpful?</span>
+                            <div class="feedback-buttons">
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <!-- Suggested Actions -->
+                <div class="suggested-actions" id="suggestedActions">
+                    <div class="suggested-questions">
+                        <div class="question-chips-container" id="suggestedQuestions"></div>
+                        <!-- Artifacts/Proof Button (inline with chips) -->
+                        <div class="artifacts-button-container">
+                            <button id="artifactsMainButton" class="artifacts-main-button" onclick="toggleArtifactsPanel()" style="background: black; color: white;">
+                                <span class="material-icons" style="font-size: 20px;">description</span>
+                                Proof
+                                <span class="artifacts-count" id="artifactsCount" style="background: #0e5bf3;">2</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="suggested-main-actions" id="suggestedMainActions"></div>
+                </div>
+
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <button class="add-button">
+                            <span class="material-icons">attach_file</span>
+                        </button>
+                        <textarea class="chat-input" placeholder="Ask anything about your restaurant" rows="1"></textarea>
+                        <button class="send-button">
+                            <span class="material-icons">arrow_upward</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artifacts Panel -->
+    <div id="artifactsPanel" class="artifacts-panel open">
+        <div class="artifacts-header">
+            <div class="artifacts-header-left">
+                <h2 class="artifacts-title">Data Proof (<span id="artifactsPanelCount">2</span>)</h2>
+            </div>
+            <button class="close-button" onclick="toggleArtifactsPanel()">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+
+        <div class="artifacts-body">
+            <!-- Search Bar -->
+            <div class="artifact-search-container">
+                <div class="artifact-search-wrapper">
+                    <span class="material-icons artifact-search-icon">search</span>
+                    <input
+                        type="text"
+                        class="artifact-search-input"
+                        placeholder="Search data"
+                        id="artifactSearchInput"
+                        oninput="filterArtifacts()"
+                    >
+                    <button class="artifact-search-clear" onclick="clearArtifactSearch()">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Artifacts List -->
+            <div class="artifacts-list">
+                <!-- Artifact Card 1: Sales Comparison -->
+                <div class="artifact-card expanded" data-artifact-id="0">
+                    <div class="artifact-card-header" onclick="toggleArtifactCard(0)">
+                        <div class="artifact-card-icon">
+                            <span class="material-icons">trending_down</span>
+                        </div>
+                        <div class="artifact-card-info">
+                            <div class="artifact-card-title">Weekend Sales Comparison</div>
+                            <div class="artifact-card-type">Analysis</div>
+                        </div>
+                        <div class="artifact-card-toggle">
+                            <span class="material-icons">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="artifact-card-content">
+                        <div class="artifact-card-body">
+                            <div class="artifact-detail">
+
+                <div class="artifact-section-title">Week-over-Week Comparison</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Previous Saturday Revenue</span>
+                        <span class="artifact-data-value">$15,835</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">This Saturday Revenue</span>
+                        <span class="artifact-data-value negative">$12,988</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Difference</span>
+                        <span class="artifact-data-value negative">-$2,847 (-18%)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Total Covers</span>
+                        <span class="artifact-data-value negative">376 (-42)</span>
+                    </div>
+                </div>
+
+                <div class="artifact-section-title" style="margin-top: 20px;">Service Period Breakdown</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Lunch (11AM-3PM)</span>
+                        <span class="artifact-data-value negative">-$1,560 (-22%)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Dinner (5PM-10PM)</span>
+                        <span class="artifact-data-value negative">-$1,287 (-15%)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Late Night (10PM-Close)</span>
+                        <span class="artifact-data-value positive">+$0 (0%)</span>
+                    </div>
+                </div>
+
+                <div class="chart-placeholder">
+                    Hourly Sales Comparison Chart
+                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Artifact Card 2: Contributing Factors -->
+                <div class="artifact-card" data-artifact-id="1">
+                    <div class="artifact-card-header" onclick="toggleArtifactCard(1)">
+                        <div class="artifact-card-icon">
+                            <span class="material-icons">assessment</span>
+                        </div>
+                        <div class="artifact-card-info">
+                            <div class="artifact-card-title">Contributing Factors</div>
+                            <div class="artifact-card-type">Report</div>
+                        </div>
+                        <div class="artifact-card-toggle">
+                            <span class="material-icons">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="artifact-card-content">
+                        <div class="artifact-card-body">
+                            <div class="artifact-detail">
+
+                <div class="artifact-section-title">External Factors</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Local Street Fair</span>
+                        <span class="artifact-data-value negative">High Impact</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Weather Conditions</span>
+                        <span class="artifact-data-value">Normal (72°F, Sunny)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Competing Events</span>
+                        <span class="artifact-data-value negative">2 nearby venues</span>
+                    </div>
+                </div>
+
+                <div class="artifact-section-title" style="margin-top: 20px;">Operational Factors</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Staff Callouts</span>
+                        <span class="artifact-data-value negative">2 servers (Emily, Josh)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Delivery Platform Outage</span>
+                        <span class="artifact-data-value negative">2PM-4PM (2 hours)</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Kitchen Efficiency</span>
+                        <span class="artifact-data-value positive">Normal (18 min avg)</span>
+                    </div>
+                </div>
+
+                <div class="artifact-section-title" style="margin-top: 20px;">Recommended Actions</div>
+                <div class="artifact-data-container">
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Monitor Next Weekend</span>
+                        <span class="artifact-data-value">Priority 1</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Staff Coverage Plan</span>
+                        <span class="artifact-data-value">Priority 2</span>
+                    </div>
+                    <div class="artifact-data-row">
+                        <span class="artifact-data-label">Backup Delivery Integration</span>
+                        <span class="artifact-data-value">Priority 3</span>
+                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle feedback buttons
+        function toggleFeedback(button, type) {
+            const feedbackContainer = button.parentElement;
+            const allButtons = feedbackContainer.querySelectorAll('.feedback-btn');
+
+            // If clicking the same button, toggle it off
+            if (button.classList.contains('active')) {
+                button.classList.remove('active');
+            } else {
+                // Remove active from all buttons in this container
+                allButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active to clicked button
+                button.classList.add('active');
+            }
+        }
+
+        // Load suggested actions from localStorage
+        function loadSuggestedActions() {
+            console.log('loadSuggestedActions called');
+            const suggestedActionsContainer = document.getElementById('suggestedActions');
+            const suggestedQuestionsContainer = document.getElementById('suggestedQuestions');
+            const suggestedMainActionsContainer = document.getElementById('suggestedMainActions');
+            console.log('Containers:', suggestedActionsContainer, suggestedQuestionsContainer, suggestedMainActionsContainer);
+
+            // Default questions and actions for this page
+            const defaultData = {
+                questions: [
+                    'Why did this happen?',
+                    'What happened during peak hours?',
+                    'vs. last month?'
+                ],
+                actions: [
+                    { text: 'Walk me through what happened', primary: true },
+                    { text: 'Help me fix this', primary: false }
+                ]
+            };
+
+            // Try to get data from localStorage
+            const insightData = localStorage.getItem('currentInsight');
+            let data = defaultData;
+
+            if (insightData) {
+                const storedData = JSON.parse(insightData);
+
+                // Check if user clicked an action button from the card
+                if (storedData.clickedAction) {
+                    // User clicked a button, so simulate the conversation immediately
+                    handleActionClick(storedData.clickedAction, null);
+                    return; // Don't show suggested actions since action was already taken
+                }
+
+                // Use stored data if available
+                data = storedData;
+            }
+
+            // Add question chips
+            if (data.questions && data.questions.length > 0) {
+                data.questions.forEach(question => {
+                    const chip = document.createElement('span');
+                    chip.className = 'question-chip';
+                    chip.textContent = question;
+                    chip.onclick = () => handleActionClick(question, chip);
+                    suggestedQuestionsContainer.appendChild(chip);
+                });
+            }
+
+            // Action buttons are now in the message content, not in suggested actions
+            // if (data.actions && data.actions.length > 0) {
+            //     data.actions.forEach(action => {
+            //         const button = document.createElement('button');
+            //         button.className = `action-chip ${action.primary ? 'primary' : 'secondary'}`;
+            //         button.textContent = action.text;
+            //         button.onclick = () => handleActionClick(action.text);
+            //         suggestedMainActionsContainer.appendChild(button);
+            //     });
+            // }
+
+            // Show the suggested actions container
+            if (suggestedActionsContainer) {
+                suggestedActionsContainer.style.display = 'block';
+                suggestedActionsContainer.style.visibility = 'visible';
+                console.log('Suggested actions displayed');
+            }
+        }
+
+        // Handle action click - simulate user asking the question and AI responding
+        function handleActionClick(actionText, chipElement) {
+            // Remove only the clicked chip
+            if (chipElement) {
+                chipElement.remove();
+            }
+
+            // Add user message
+            const chatArea = document.querySelector('.chat-area');
+            const userMessageHTML = `
+                <div class="message user-message">
+                    <div class="message-content">
+                        <p>${actionText}</p>
+                    </div>
+                </div>
+            `;
+            chatArea.insertAdjacentHTML('beforeend', userMessageHTML);
+
+            // Generate contextual AI response based on the question
+            const aiResponse = generateResponseForQuestion(actionText);
+            const aiMessageHTML = `
+                <div class="message ai-message">
+                    <div class="message-avatar">
+                        <span class="material-icons">smart_toy</span>
+                    </div>
+                    <div class="message-content">
+                        ${aiResponse}
+                        <div class="message-feedback">
+                            <span class="feedback-text">Was this response helpful?</span>
+                            <div class="feedback-buttons">
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatArea.insertAdjacentHTML('beforeend', aiMessageHTML);
+
+            // Scroll to bottom
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function generateResponseForQuestion(question) {
+            // Generate contextual responses based on the question
+            const responses = {
+                'Why did this happen?': `
+                    <p>Based on my analysis, I've identified three main factors that contributed to the Saturday sales decline:</p>
+                    <p><strong>1. Local Event Impact:</strong> There was a street fair on the neighboring block that reduced foot traffic to your restaurant by approximately 30%. This directly impacted walk-in customers during your typically busy lunch period.</p>
+                    <p><strong>2. Staffing Issues:</strong> Two key servers called out sick, which affected service speed during the dinner rush. Average wait times increased from 8 minutes to 15 minutes, and I noticed 12 customers left before being seated.</p>
+                    <p><strong>3. Delivery Platform Outage:</strong> Your primary delivery platform experienced a 2-hour outage between 2PM-4PM, which typically accounts for 22% of your Saturday afternoon revenue.</p>
+                    <p>The good news is that these are all temporary factors. Your underlying business metrics remain strong.</p>
+                `,
+                'What happened during peak hours?': `
+                    <p>Let me break down the peak hours performance for you:</p>
+                    <p><strong>Lunch Peak (12PM - 2PM):</strong></p>
+                    <ul>
+                        <li>Covers: 89 (down from usual 125)</li>
+                        <li>Average wait time: 22 minutes (up from 8 minutes)</li>
+                        <li>Table turnover: 1.2x (below your 1.8x target)</li>
+                    </ul>
+                    <p><strong>Dinner Peak (6PM - 8PM):</strong></p>
+                    <ul>
+                        <li>Covers: 156 (down from usual 180)</li>
+                        <li>Kitchen ticket times: Average 18 minutes (up from 12 minutes)</li>
+                        <li>Several large party cancellations noted</li>
+                    </ul>
+                    <p>The reduced staffing significantly impacted your ability to handle the volume efficiently. Would you like me to analyze specific menu items or revenue by category?</p>
+                `,
+                'vs. last month?': `
+                    <p>Here's how this Saturday compares to the same Saturday last month:</p>
+                    <p><strong>Revenue Comparison:</strong></p>
+                    <ul>
+                        <li>This Saturday: $12,953</li>
+                        <li>Last month same day: $15,800</li>
+                        <li>Difference: -$2,847 (-18%)</li>
+                    </ul>
+                    <p><strong>Key Metrics:</strong></p>
+                    <ul>
+                        <li>Customer count: 245 vs. 305 last month (-20%)</li>
+                        <li>Average check: $52.87 vs. $51.80 (actually up 2%)</li>
+                        <li>Dine-in vs delivery split: 65/35 vs. 70/30 last month</li>
+                    </ul>
+                    <p><strong>Positive Note:</strong> Your average check is actually higher, which means customers who did come spent more. The issue was primarily about volume, not customer spending behavior. Last month had no unusual circumstances like this weekend's events.</p>
+                `,
+                'Walk me through what happened': `
+                    <p>Let me walk you through Saturday's timeline:</p>
+                    <p><strong>Morning (9AM - 11AM):</strong><br>Started strong with 42 covers for breakfast/brunch, right on target. Kitchen was running smoothly.</p>
+                    <p><strong>Lunch Period (11AM - 3PM):</strong><br>This is where things started to change. At 11:30 AM, two servers called out sick. The street fair setup began at noon, blocking your main entrance visibility. Walk-in traffic dropped significantly. Lunch revenue: $3,240 (vs. typical $4,800).</p>
+                    <p><strong>Afternoon Gap (3PM - 5PM):</strong><br>Delivery platform went down at 2PM, didn't recover until 4PM. Lost approximately $1,400 in delivery orders during this window.</p>
+                    <p><strong>Dinner Service (5PM - 9PM):</strong><br>Kitchen was understaffed but tried to keep up. Ticket times increased. Some customers got frustrated with wait times. Dinner revenue: $7,850 (vs. typical $9,200).</p>
+                    <p><strong>Late Night (9PM - Close):</strong><br>Slower than usual, likely residual effect from the street fair crowd dispersing. Revenue: $1,863 (vs. typical $2,400).</p>
+                    <p>Would you like me to create a detailed action plan to prevent similar issues in the future?</p>
+                `,
+                'Help me fix this': `
+                    <p>I've prepared a comprehensive action plan to address the revenue decline and prevent similar issues. Here's what I recommend:</p>
+                    <p><strong>Immediate Actions (This Week):</strong></p>
+                    <ul>
+                        <li><strong>Staffing Backup Plan:</strong> Create a backup server roster with on-call staff for weekend shifts. Consider cross-training kitchen staff to help with service during emergencies.</li>
+                        <li><strong>Delivery Platform Redundancy:</strong> Set up accounts with 2-3 delivery platforms so you're never dependent on just one. Many restaurants now use DoorDash, Uber Eats, and Grubhub simultaneously.</li>
+                        <li><strong>Local Event Monitoring:</strong> Subscribe to city event calendars and neighborhood association updates to anticipate traffic disruptions at least a week in advance.</li>
+                    </ul>
+                    <p><strong>Short-term Recovery (Next 2 Weeks):</strong></p>
+                    <ul>
+                        <li><strong>Win-back Campaign:</strong> Send a targeted email to customers who typically visit on Saturdays but didn't come last week. Offer a 15% discount on their next visit.</li>
+                        <li><strong>Social Media Push:</strong> Promote this weekend's special menu items on Instagram and Facebook to drive traffic back up.</li>
+                        <li><strong>Staff Meeting:</strong> Review the incident with your team and document the lessons learned. Make sure everyone knows the new backup procedures.</li>
+                    </ul>
+                    <p><strong>Long-term Prevention (Next 30 Days):</strong></p>
+                    <ul>
+                        <li><strong>Contingency Playbook:</strong> I can help you create a documented response plan for common disruptions (staff callouts, tech failures, local events).</li>
+                        <li><strong>Performance Dashboard:</strong> Set up real-time alerts for when revenue drops below expected thresholds during service hours.</li>
+                        <li><strong>Competitive Analysis:</strong> Monitor how nearby restaurants handled the same street fair. There might be opportunities to partner with event organizers next time.</li>
+                    </ul>
+                    <p>Would you like me to start drafting the win-back email campaign or help you set up the backup delivery platforms?</p>
+                `
+            };
+
+            // Return the matching response or a default one
+            return responses[question] || `<p>Let me analyze that for you. Based on the data, I can provide you with detailed insights about ${question.toLowerCase()}</p>`;
+        }
+
+        // Handle message action button click
+        function handleMessageAction(actionText, buttonElement) {
+            // Add pressed state to button
+            if (buttonElement) {
+                buttonElement.classList.add('pressed');
+
+                // Remove pressed state after animation
+                setTimeout(() => {
+                    buttonElement.classList.remove('pressed');
+                }, 200);
+            }
+
+            // Add user message
+            const chatArea = document.querySelector('.chat-area');
+            const userMessageHTML = `
+                <div class="message user-message">
+                    <div class="message-content">
+                        <p>${actionText}</p>
+                    </div>
+                </div>
+            `;
+            chatArea.insertAdjacentHTML('beforeend', userMessageHTML);
+
+            // Generate contextual AI response based on the action
+            const aiResponse = generateResponseForQuestion(actionText);
+            const aiMessageHTML = `
+                <div class="message ai-message">
+                    <div class="message-avatar">
+                        <span class="material-icons">smart_toy</span>
+                    </div>
+                    <div class="message-content">
+                        ${aiResponse}
+                        <div class="message-feedback">
+                            <span class="feedback-text">Was this response helpful?</span>
+                            <div class="feedback-buttons">
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                    <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <svg class="feedback-icon feedback-icon-filled" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" fill="currentColor"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatArea.insertAdjacentHTML('beforeend', aiMessageHTML);
+
+            // Scroll to bottom
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Initialize on page load (removed - consolidated below)
+
+        // Toggle artifact card expansion (accordion - only one open at a time)
+        function toggleArtifactCard(index) {
+            const cards = document.querySelectorAll('.artifact-card');
+            const clickedCard = cards[index];
+
+            if (!clickedCard) return;
+
+            const wasExpanded = clickedCard.classList.contains('expanded');
+
+            // Close all cards first
+            cards.forEach(card => {
+                card.classList.remove('expanded');
+            });
+
+            // If the clicked card wasn't expanded, expand it
+            if (!wasExpanded) {
+                clickedCard.classList.add('expanded');
+            }
+
+            console.log('Toggled card', index, 'expanded:', !wasExpanded);
+        }
+
+        // Filter artifacts based on search
+        function filterArtifacts() {
+            const searchInput = document.getElementById('artifactSearchInput');
+            const searchTerm = searchInput.value.toLowerCase();
+            const cards = document.querySelectorAll('.artifact-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.artifact-card-title').textContent.toLowerCase();
+                const type = card.querySelector('.artifact-card-type').textContent.toLowerCase();
+                const content = card.querySelector('.artifact-card-body').textContent.toLowerCase();
+
+                if (title.includes(searchTerm) || type.includes(searchTerm) || content.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Clear artifact search
+        function clearArtifactSearch() {
+            const searchInput = document.getElementById('artifactSearchInput');
+            searchInput.value = '';
+            filterArtifacts();
+        }
+
+        // Start new chat - save current conversation and go to homepage
+        function startNewChat() {
+            const chatArea = document.querySelector('.chat-area');
+            const messages = chatArea.querySelectorAll('.message-content');
+
+            if (messages.length > 0) {
+                const firstMessageText = messages[0].textContent.trim();
+                const conversationTitle = firstMessageText.substring(0, 35) + '...';
+                saveChatToHistory(conversationTitle);
+            }
+
+            window.location.href = 'index.html';
+        }
+
+        // Save chat to history
+        function saveChatToHistory(title) {
+            const chatHistoryData = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            chatHistoryData.unshift({
+                title: title,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('chatHistory', JSON.stringify(chatHistoryData));
+        }
+
+        // Toggle artifacts panel
+        function toggleArtifactsPanel() {
+            const panel = document.getElementById('artifactsPanel');
+            panel.classList.toggle('open');
+        }
+
+        // Open artifact panel and expand specific artifact
+        function openArtifact(index) {
+            const panel = document.getElementById('artifactsPanel');
+            panel.classList.add('open');
+
+            // Wait for panel to open, then expand the artifact
+            setTimeout(() => {
+                toggleArtifactCard(index);
+            }, 300);
+        }
+
+        // Update artifacts count and button visibility
+        function updateArtifactsButton() {
+            const artifactCards = document.querySelectorAll('.artifact-card');
+            const count = artifactCards.length;
+            const button = document.getElementById('artifactsMainButton');
+            const countElement = document.getElementById('artifactsCount');
+            const panelCountElement = document.getElementById('artifactsPanelCount');
+
+            if (count === 0) {
+                button.classList.add('hidden');
+            } else {
+                button.classList.remove('hidden');
+                countElement.textContent = count;
+                if (panelCountElement) {
+                    panelCountElement.textContent = count;
+                }
+
+                // Auto-expand if only 1 artifact
+                if (count === 1) {
+                    artifactCards[0].classList.add('expanded');
+                }
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateArtifactsButton();
+            loadChatHistory();
+            loadSuggestedActions();
+
+            // Auto-expand specific chips for Figma capture
+            setTimeout(() => {
+                const chips = document.querySelectorAll('.question-chip');
+                chips.forEach(chip => {
+                    if (chip.textContent === 'Why did this happen?' ||
+                        chip.textContent === 'What happened during peak hours?') {
+                        chip.click();
+                    }
+                });
+            }, 500);
+        });
+
+        // Load chat history from localStorage
+        function loadChatHistory() {
+            const chatHistoryData = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            const chatHistory = document.getElementById('chatHistory');
+
+            if (chatHistoryData.length > 0) {
+                chatHistoryData.forEach(chat => {
+                    const chatItem = document.createElement('div');
+                    chatItem.className = 'chat-item';
+                    chatItem.textContent = chat.title;
+                    chatHistory.appendChild(chatItem);
+                });
+            }
+        }
+
+        // Quick reply function
+        function sendQuickReply(message) {
+            const input = document.querySelector('.chat-input');
+            input.value = message;
+            input.focus();
+            console.log('Quick reply selected:', message);
+        }
+
+        // Auto-resize textarea
+        const textarea = document.querySelector('.chat-input');
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Send button functionality
+        document.querySelector('.send-button').addEventListener('click', function() {
+            const input = document.querySelector('.chat-input');
+            if (input.value.trim()) {
+                console.log('Sending message:', input.value);
+                input.value = '';
+                input.style.height = 'auto';
+            }
+        });
+
+        // Enter key to send
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.querySelector('.send-button').click();
+            }
+        });
+
+        // Open search modal
+        function openSearchModal() {
+            // Close artifacts panel if open
+            const artifactsPanel = document.getElementById('artifactsPanel');
+            if (artifactsPanel && artifactsPanel.classList.contains('open')) {
+                toggleArtifactsPanel();
+            }
+
+            // Wait for panel close animation, then open modal
+            setTimeout(() => {
+                const modal = document.getElementById('searchChatModal');
+
+                // Move modal to end of body to ensure it's not clipped by any containers
+                if (modal.parentElement !== document.body) {
+                    document.body.appendChild(modal);
+                }
+
+                const modalBackdrop = modal.querySelector('.search-modal-backdrop');
+                const modalContent = modal.querySelector('.search-modal-content');
+
+                console.log('=== MODAL DEBUG v3 ===');
+                console.log('Modal parent:', modal.parentElement.tagName);
+
+                // Force the modal container to display
+                modal.style.cssText = 'display: block !important; position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 100000 !important; pointer-events: none !important; margin: 0 !important; padding: 0 !important;';
+
+                // Force backdrop to display
+                modalBackdrop.style.cssText = 'display: block !important; position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background: rgba(0, 0, 0, 0.5) !important; pointer-events: auto !important; z-index: 10000 !important;';
+
+                // Force position with JavaScript - use transform for proper centering
+                modalContent.style.cssText = 'display: flex !important; flex-direction: column !important; position: fixed !important; top: 80px !important; left: 50% !important; transform: translateX(-50%) !important; width: 90% !important; max-width: 800px !important; max-height: 80vh !important; background: white !important; border-radius: 16px !important; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important; overflow: hidden !important; z-index: 10001 !important; pointer-events: auto !important;';
+
+                console.log('Modal centered with transform');
+
+                modal.classList.add('open');
+                document.getElementById('searchChatInput').focus();
+
+                // Add direct click listener to close button as backup
+                const closeBtn = document.querySelector('.search-modal-close');
+                if (closeBtn) {
+                    closeBtn.onclick = function(e) {
+                        console.log('Close button clicked via direct listener');
+                        e.stopPropagation();
+                        closeSearchModal();
+                    };
+                }
+            }, 100);
+        }
+
+        // Close search modal
+        function closeSearchModal() {
+            console.log('closeSearchModal called');
+            const modal = document.getElementById('searchChatModal');
+            modal.classList.remove('open');
+            modal.style.display = 'none';
+            document.getElementById('searchChatInput').value = '';
+            // Reset filter
+            const items = document.querySelectorAll('.search-chat-item, .search-section');
+            items.forEach(item => item.style.display = '');
+        }
+
+        // Filter chats based on search input
+        function filterChats() {
+            const input = document.getElementById('searchChatInput').value.toLowerCase();
+            const items = document.querySelectorAll('.search-chat-item:not(.new-chat-button)');
+            const sections = document.querySelectorAll('.search-section');
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(input)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Hide sections if all items are hidden
+            sections.forEach(section => {
+                const visibleItems = Array.from(section.querySelectorAll('.search-chat-item')).filter(item => item.style.display !== 'none');
+                if (visibleItems.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = '';
+                }
+            });
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSearchModal();
+            }
+        });
+    </script>
+
+    <!-- Search Chat Modal -->
+    <div id="searchChatModal" class="search-modal">
+        <div class="search-modal-backdrop" onclick="closeSearchModal()"></div>
+        <div class="search-modal-content" style="position: fixed !important; top: 80px !important; left: 50% !important; transform: translateX(-50%) !important; width: 90% !important; max-width: 800px !important; z-index: 100001 !important;">
+            <div class="search-modal-header">
+                <input type="text" class="search-modal-input" placeholder="Search chats..." id="searchChatInput" oninput="filterChats()">
+                <button class="search-modal-close" onclick="closeSearchModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="search-modal-body">
+                <button class="search-chat-item new-chat-button" onclick="window.location.href='index.html'">
+                    <img src="Edit-pen.png" alt="New Chat" style="width: 20px; height: 20px;">
+                    <span>New chat</span>
+                </button>
+
+                <div class="search-section">
+                    <div class="search-section-title">Today</div>
+                    <button class="search-chat-item" onclick="window.location.href='shift4-chat-weekend-sales.html'">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Weekend Sales Analysis</span>
+                    </button>
+                </div>
+
+                <div class="search-section">
+                    <div class="search-section-title">Previous 7 Days</div>
+                    <button class="search-chat-item">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Revenue Performance vs. Target</span>
+                    </button>
+                    <button class="search-chat-item">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Saturday Revenue Decline Analysis</span>
+                    </button>
+                    <button class="search-chat-item" onclick="window.location.href='shift4-ai-chat-v2-new.html'">
+                        <span class="material-icons-outlined">chat_bubble_outline</span>
+                        <span>Terminal Status Report</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
