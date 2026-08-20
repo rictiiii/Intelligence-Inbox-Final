@@ -21,6 +21,29 @@
             color: #1a1a1a;
             height: 100vh;
             overflow: visible;
+            animation: screen-fade-in 0.3s ease both;
+        }
+
+        body.screen-leaving {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+            animation: none;
+        }
+
+        @keyframes screen-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                animation: none;
+            }
+
+            body.screen-leaving {
+                transition: none;
+            }
         }
 
         .app-container {
@@ -233,6 +256,26 @@
             margin: 0 auto;
         }
 
+        .chat-area > .message:first-child,
+        .message.conversation-enter {
+            animation: conversation-reveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .chat-area > .message:first-child {
+            animation-delay: 0.18s;
+        }
+
+        @keyframes conversation-reveal {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         .message-content {
             background: #f9fafb;
             border-radius: 12px;
@@ -408,27 +451,33 @@
         }
 
         .feedback-btn .feedback-icon {
-            width: 20px;
-            height: 20px;
+            display: none;
+        }
+
+        .feedback-btn::before {
+            content: "thumb_up";
             color: #737373;
-            flex-shrink: 0;
+            font-family: "Material Icons Outlined";
+            font-size: 20px;
+            font-style: normal;
+            font-weight: normal;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: "liga";
+            -webkit-font-smoothing: antialiased;
         }
 
-        .feedback-btn .feedback-icon-outlined {
-            display: block;
+        .feedback-btn:nth-child(2)::before {
+            content: "thumb_down";
         }
 
-        .feedback-btn .feedback-icon-filled {
-            display: none;
-        }
-
-        .feedback-btn.active .feedback-icon-outlined {
-            display: none;
-        }
-
-        .feedback-btn.active .feedback-icon-filled {
-            display: block;
+        .feedback-btn.active::before {
             color: #2563eb;
+            font-family: "Material Icons";
         }
 
         .artifacts-section {
@@ -704,7 +753,7 @@
             background: #f5f5f5;
             box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
             transform: translateX(100%);
-            transition: transform 0.3s ease;
+            transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 1000;
             display: flex;
             flex-direction: column;
@@ -712,6 +761,17 @@
 
         .artifacts-panel.open {
             transform: translateX(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .chat-area > .message:first-child,
+            .message.conversation-enter {
+                animation: none;
+            }
+
+            .artifacts-panel {
+                transition: none;
+            }
         }
 
         .artifacts-header {
@@ -1334,7 +1394,7 @@
                         <div class="message-feedback">
                             <span class="feedback-text">Was this response helpful?</span>
                             <div class="feedback-buttons">
-                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                <button class="feedback-btn" type="button" aria-label="Helpful" onclick="toggleFeedback(this, 'up')">
                                     <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -1342,7 +1402,7 @@
                                         <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
                                     </svg>
                                 </button>
-                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                <button class="feedback-btn" type="button" aria-label="Not helpful" onclick="toggleFeedback(this, 'down')">
                                     <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -1391,7 +1451,7 @@
     </div>
 
     <!-- Artifacts Panel -->
-    <div id="artifactsPanel" class="artifacts-panel open">
+    <div id="artifactsPanel" class="artifacts-panel">
         <div class="artifacts-header">
             <div class="artifacts-header-left">
                 <h2 class="artifacts-title">Data Proof (<span id="artifactsPanelCount">2</span>)</h2>
@@ -1556,6 +1616,29 @@
     </div>
 
     <script>
+        let screenNavigationPending = false;
+
+        function navigateToScreen(url) {
+            if (screenNavigationPending) return;
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) {
+                window.location.href = url;
+                return;
+            }
+
+            screenNavigationPending = true;
+            document.body.classList.add('screen-leaving');
+            setTimeout(() => {
+                window.location.href = url;
+            }, 240);
+        }
+
+        window.addEventListener('pageshow', () => {
+            screenNavigationPending = false;
+            document.body.classList.remove('screen-leaving');
+        });
+
         // Toggle feedback buttons
         function toggleFeedback(button, type) {
             const feedbackContainer = button.parentElement;
@@ -1602,8 +1685,11 @@
 
                 // Check if user clicked an action button from the card
                 if (storedData.clickedAction) {
-                    // User clicked a button, so simulate the conversation immediately
-                    handleActionClick(storedData.clickedAction, null);
+                    // Consume dashboard actions once so they cannot replay on later visits.
+                    const clickedAction = storedData.clickedAction;
+                    delete storedData.clickedAction;
+                    localStorage.setItem('currentInsight', JSON.stringify(storedData));
+                    handleActionClick(clickedAction, null);
                     return; // Don't show suggested actions since action was already taken
                 }
 
@@ -1642,7 +1728,7 @@
         }
 
         // Handle action click - simulate user asking the question and AI responding
-        function handleActionClick(actionText, chipElement) {
+        async function handleActionClick(actionText, chipElement) {
             // Remove only the clicked chip
             if (chipElement) {
                 chipElement.remove();
@@ -1651,18 +1737,22 @@
             // Add user message
             const chatArea = document.querySelector('.chat-area');
             const userMessageHTML = `
-                <div class="message user-message">
+                <div class="message user-message conversation-enter">
                     <div class="message-content">
                         <p>${actionText}</p>
                     </div>
                 </div>
             `;
             chatArea.insertAdjacentHTML('beforeend', userMessageHTML);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const responseDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+            await new Promise(resolve => setTimeout(resolve, responseDelay));
 
             // Generate contextual AI response based on the question
             const aiResponse = generateResponseForQuestion(actionText);
             const aiMessageHTML = `
-                <div class="message ai-message">
+                <div class="message ai-message conversation-enter">
                     <div class="message-avatar">
                         <span class="material-icons">smart_toy</span>
                     </div>
@@ -1671,7 +1761,7 @@
                         <div class="message-feedback">
                             <span class="feedback-text">Was this response helpful?</span>
                             <div class="feedback-buttons">
-                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                <button class="feedback-btn" type="button" aria-label="Helpful" onclick="toggleFeedback(this, 'up')">
                                     <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -1679,7 +1769,7 @@
                                         <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
                                     </svg>
                                 </button>
-                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                <button class="feedback-btn" type="button" aria-label="Not helpful" onclick="toggleFeedback(this, 'down')">
                                     <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -1778,7 +1868,7 @@
         }
 
         // Handle message action button click
-        function handleMessageAction(actionText, buttonElement) {
+        async function handleMessageAction(actionText, buttonElement) {
             // Add pressed state to button
             if (buttonElement) {
                 buttonElement.classList.add('pressed');
@@ -1792,18 +1882,22 @@
             // Add user message
             const chatArea = document.querySelector('.chat-area');
             const userMessageHTML = `
-                <div class="message user-message">
+                <div class="message user-message conversation-enter">
                     <div class="message-content">
                         <p>${actionText}</p>
                     </div>
                 </div>
             `;
             chatArea.insertAdjacentHTML('beforeend', userMessageHTML);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const responseDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+            await new Promise(resolve => setTimeout(resolve, responseDelay));
 
             // Generate contextual AI response based on the action
             const aiResponse = generateResponseForQuestion(actionText);
             const aiMessageHTML = `
-                <div class="message ai-message">
+                <div class="message ai-message conversation-enter">
                     <div class="message-avatar">
                         <span class="material-icons">smart_toy</span>
                     </div>
@@ -1812,7 +1906,7 @@
                         <div class="message-feedback">
                             <span class="feedback-text">Was this response helpful?</span>
                             <div class="feedback-buttons">
-                                <button class="feedback-btn" onclick="toggleFeedback(this, 'up')">
+                                <button class="feedback-btn" type="button" aria-label="Helpful" onclick="toggleFeedback(this, 'up')">
                                     <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -1820,7 +1914,7 @@
                                         <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V10C3 9.46957 3.21071 8.96086 3.58579 8.58579C3.96086 8.21071 4.46957 8 5 8H9M15 7V3L9 21V11H19L15 7Z" fill="currentColor"/>
                                     </svg>
                                 </button>
-                                <button class="feedback-btn" onclick="toggleFeedback(this, 'down')">
+                                <button class="feedback-btn" type="button" aria-label="Not helpful" onclick="toggleFeedback(this, 'down')">
                                     <svg class="feedback-icon feedback-icon-outlined" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M15 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V14C21 14.5304 20.7893 15.0391 20.4142 15.4142C20.0391 15.7893 19.5304 16 19 16H15M9 17V21L15 3V13H5L9 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
@@ -1900,7 +1994,7 @@
                 saveChatToHistory(conversationTitle);
             }
 
-            window.location.href = 'index.html';
+            navigateToScreen('index.html');
         }
 
         // Save chat to history
@@ -1960,16 +2054,12 @@
             loadChatHistory();
             loadSuggestedActions();
 
-            // Auto-expand specific chips for Figma capture
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const artifactsPanel = document.getElementById('artifactsPanel');
             setTimeout(() => {
-                const chips = document.querySelectorAll('.question-chip');
-                chips.forEach(chip => {
-                    if (chip.textContent === 'Why did this happen?' ||
-                        chip.textContent === 'What happened during peak hours?') {
-                        chip.click();
-                    }
-                });
-            }, 500);
+                requestAnimationFrame(() => artifactsPanel.classList.add('open'));
+            }, prefersReducedMotion ? 0 : 500);
+
         });
 
         // Load chat history from localStorage
@@ -2126,14 +2216,14 @@
                 </button>
             </div>
             <div class="search-modal-body">
-                <button class="search-chat-item new-chat-button" onclick="window.location.href='index.html'">
+                <button class="search-chat-item new-chat-button" onclick="navigateToScreen('index.html')">
                     <img src="Edit-pen.png" alt="New Chat" style="width: 20px; height: 20px;">
                     <span>New chat</span>
                 </button>
 
                 <div class="search-section">
                     <div class="search-section-title">Today</div>
-                    <button class="search-chat-item" onclick="window.location.href='shift4-chat-weekend-sales.html'">
+                    <button class="search-chat-item" onclick="navigateToScreen('shift4-chat-weekend-sales.html')">
                         <span class="material-icons-outlined">chat_bubble_outline</span>
                         <span>Weekend Sales Analysis</span>
                     </button>
@@ -2149,7 +2239,7 @@
                         <span class="material-icons-outlined">chat_bubble_outline</span>
                         <span>Saturday Revenue Decline Analysis</span>
                     </button>
-                    <button class="search-chat-item" onclick="window.location.href='shift4-ai-chat-v2-new.html'">
+                    <button class="search-chat-item" onclick="navigateToScreen('shift4-ai-chat-v2-new.html')">
                         <span class="material-icons-outlined">chat_bubble_outline</span>
                         <span>Terminal Status Report</span>
                     </button>

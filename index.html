@@ -21,6 +21,29 @@
             color: #1a1a1a;
             height: 100vh;
             overflow: hidden;
+            animation: screen-fade-in 0.3s ease both;
+        }
+
+        body.screen-leaving {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+            animation: none;
+        }
+
+        @keyframes screen-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                animation: none;
+            }
+
+            body.screen-leaving {
+                transition: none;
+            }
         }
 
         .app-container {
@@ -1157,6 +1180,29 @@
     </div>
 
     <script>
+        let screenNavigationPending = false;
+
+        function navigateToScreen(url) {
+            if (screenNavigationPending) return;
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) {
+                window.location.href = url;
+                return;
+            }
+
+            screenNavigationPending = true;
+            document.body.classList.add('screen-leaving');
+            setTimeout(() => {
+                window.location.href = url;
+            }, 240);
+        }
+
+        window.addEventListener('pageshow', () => {
+            screenNavigationPending = false;
+            document.body.classList.remove('screen-leaving');
+        });
+
         // Auto-resize textarea
         const textarea = document.querySelector('.chat-input');
         textarea.addEventListener('input', function() {
@@ -1344,7 +1390,7 @@
                 };
                 localStorage.setItem('currentInsight', JSON.stringify(conversationData));
                 // Navigate to conversation page
-                window.location.href = data.url;
+                navigateToScreen(data.url);
             }
         }
 
@@ -1357,7 +1403,7 @@
             if (data) {
                 localStorage.setItem('currentInsight', JSON.stringify(data));
                 // Navigate to conversation page
-                window.location.href = data.url;
+                navigateToScreen(data.url);
             }
         }
 
@@ -1440,7 +1486,7 @@
 
         // Start new chat - just reload the homepage (already on homepage)
         function startNewChat() {
-            window.location.href = 'index.html';
+            navigateToScreen('index.html');
         }
 
         // Load chat history from localStorage on page load
@@ -1523,14 +1569,14 @@
                 </button>
             </div>
             <div class="search-modal-body">
-                <button class="search-chat-item new-chat-button" onclick="window.location.href='index.html'">
+                <button class="search-chat-item new-chat-button" onclick="navigateToScreen('index.html')">
                     <img src="Edit-pen.png" alt="New Chat" style="width: 20px; height: 20px;">
                     <span>New chat</span>
                 </button>
 
                 <div class="search-section">
                     <div class="search-section-title">Today</div>
-                    <button class="search-chat-item" onclick="window.location.href='shift4-chat-weekend-sales.html'">
+                    <button class="search-chat-item" onclick="navigateToScreen('shift4-chat-weekend-sales.html')">
                         <span class="material-icons-outlined">chat_bubble_outline</span>
                         <span>Weekend Sales Analysis</span>
                     </button>
@@ -1546,7 +1592,7 @@
                         <span class="material-icons-outlined">chat_bubble_outline</span>
                         <span>Saturday Revenue Decline Analysis</span>
                     </button>
-                    <button class="search-chat-item" onclick="window.location.href='shift4-ai-chat-v2-new.html'">
+                    <button class="search-chat-item" onclick="navigateToScreen('shift4-ai-chat-v2-new.html')">
                         <span class="material-icons-outlined">chat_bubble_outline</span>
                         <span>Terminal Status Report</span>
                     </button>
